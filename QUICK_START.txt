@@ -1,0 +1,29 @@
+QUICK START GUIDE - RIYADH MAPS SCRAPER
+=======================================
+
+STEP 1: INSTALL
+---------------------------------------
+Windows:
+   Double-click 'setup.bat'
+   (This creates the virtual environment and installs dependencies)
+
+Mac/Linux:
+   Run './setup.sh'
+
+STEP 2: EXECUTE
+---------------------------------------
+Option A (Dashboard - Recommended):
+   Double-click 'start_app.bat'
+   Open http://localhost:5173
+
+Option B (Command Line):
+   python backend/riyadh_maps_scraper.py
+
+STEP 3: COLLECT
+---------------------------------------
+Data is saved to the 'data/' folder.
+Format: riyadh_businesses_YYYYMMDD.csv
+Encoding: UTF-8-SIG (Excel Ready)
+
+Scan Runtime: 2.5 - 5 Hours (Full City)
+Off-Peak Hours Recommended (Late Night / Early Morning)

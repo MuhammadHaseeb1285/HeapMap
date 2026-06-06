@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>HeatMap — Riyadh Business Scraper · Poster</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary-green: #10b981;
+    --dark-green: #059669;
+    --light-green: #6ee7b7;
+    --yellow: #fbbf24;
+    --dark-yellow: #f59e0b;
+    --bg-dark: #0f172a;
+    --bg-card: rgba(255, 255, 255, 0.05);
+    --text-main: #ffffff;
+    --text-muted: #94a3b8;
+    --border-color: rgba(16, 185, 129, 0.2);
+
+    --red: #ff0000;
+    --orange: #ffa500;
+    --grid-yellow: #ffff00;
+    --grid-green: #76FF03;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: #06090f;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text-main);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Poster canvas: 1400 x 2000 (portrait, ~A2 ratio) */
+  .poster {
+    width: 1400px;
+    min-height: 2000px;
+    margin: 30px auto;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(16,185,129,0.18), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 90% 25%, rgba(251,191,36,0.10), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 10% 75%, rgba(16,185,129,0.10), transparent 70%),
+      linear-gradient(180deg, #0a1020 0%, #0f172a 30%, #0a1020 100%);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 12px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+  }
+
+  /* Subtle grid background overlay */
+  .poster::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(16,185,129,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(16,185,129,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .poster > * { position: relative; z-index: 1; }
+
+  /* ========== HEADER ========== */
+  .header {
+    padding: 60px 70px 40px;
+    border-bottom: 1px dashed rgba(16,185,129,0.25);
+  }
+
+  .brand-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .brand-logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--primary-green), var(--dark-green));
+    display: grid;
+    place-items: center;
+    box-shadow: 0 10px 30px rgba(16,185,129,0.4);
+    position: relative;
+  }
+  .brand-logo svg { width: 36px; height: 36px; }
+
+  .brand-name {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--primary-green), var(--light-green));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .brand-sub {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .header-meta {
+    text-align: right;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+  .header-meta strong { color: var(--yellow); }
+
+  .hero-title {
+    font-size: 5.2rem;
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -0.04em;
+    margin-bottom: 24px;
+  }
+  .hero-title .accent {
+    background: linear-gradient(135deg, var(--primary-green), var(--light-green) 50%, var(--yellow));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero-sub {
+    font-size: 1.45rem;
+    color: var(--text-muted);
+    max-width: 950px;
+    line-height: 1.5;
+    font-weight: 400;
+  }
+  .hero-sub strong { color: var(--light-green); font-weight: 600; }
+
+  .hero-tags {
+    display: flex;
+    gap: 10px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    padding: 8px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 30px;
+    font-size: 0.82rem;
+    color: var(--light-green);
+    background: rgba(16,185,129,0.08);
+    font-weight: 500;
+  }
+  .tag.yellow {
+    border-color: rgba(251,191,36,0.3);
+    color: var(--yellow);
+    background: rgba(251,191,36,0.08);
+  }
+
+  /* ========== STATS BAR ========== */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    padding: 30px 70px;
+    border-bottom: 1px dashed rgba(16,185,129,0.25);
+  }
+  .stat-cell {
+    text-align: center;
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+  .stat-cell:last-child { border-right: none; }
+  .stat-num {
+    font-size: 2.6rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--primary-green), var(--yellow));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: -0.02em;
+  }
+  .stat-lbl {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  /* ========== SECTION TITLES ========== */
+  .section {
+    padding: 50px 70px 30px;
+  }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .section-title .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--primary-green);
+    background: rgba(16,185,129,0.1);
+    border: 1px solid var(--border-color);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .section-title h2 {
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .section-title .line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border-color), transparent);
+  }
+
+  /* ========== SCREENS GRID ========== */
+  .screens-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 24px;
+  }
+
+  .screen-card {
+    background: linear-gradient(180deg, rgba(15,23,42,0.9), rgba(10,16,32,0.95));
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    transition: transform 0.3s;
+  }
+
+  .screen-card.featured {
+    grid-row: 1 / span 2;
+  }
+
+  .screen-header {
+    background: rgba(15,23,42,0.95);
+    border-bottom: 1px solid var(--border-color);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .screen-tabs {
+    display: flex;
+    gap: 6px;
+  }
+  .screen-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+
+  .screen-title-bar {
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .screen-label {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    z-index: 5;
+    background: rgba(16,185,129,0.15);
+    border: 1px solid var(--primary-green);
+    color: var(--light-green);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .screen-body {
+    padding: 18px;
+    min-height: 220px;
+    position: relative;
+  }
+
+  .screen-caption {
+    padding: 14px 18px 18px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .screen-caption h3 {
+    font-size: 1.05rem;
+    color: var(--primary-green);
+    margin-bottom: 5px;
+    font-weight: 700;
+  }
+  .screen-caption p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* ====== Map Mockup (Featured) ====== */
+  .map-mock {
+    background: #1a2332;
+    height: 460px;
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+
+  .riyadh-bound {
+    position: absolute;
+    top: 12%; left: 8%; right: 8%; bottom: 12%;
+    border: 2px dashed var(--yellow);
+    border-radius: 4px;
+  }
+
+  .grid-cell {
+    position: absolute;
+    border: 1px solid rgba(255,255,255,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: rgba(0,0,0,0.85);
+  }
+
+  .gc-r { background: rgba(255,0,0,0.55); }
+  .gc-o { background: rgba(255,165,0,0.55); }
+  .gc-y { background: rgba(255,255,0,0.55); }
+  .gc-g { background: rgba(118,255,3,0.45); }
+
+  .map-pin {
+    position: absolute;
+    width: 6px; height: 6px;
+    background: #ef4444;
+    border-radius: 50%;
+    box-shadow: 0 0 6px rgba(239,68,68,0.7);
+  }
+
+  .map-legend {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    background: rgba(15,23,42,0.92);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.7rem;
+    backdrop-filter: blur(4px);
+  }
+  .map-legend h4 {
+    font-size: 0.7rem;
+    color: var(--light-green);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 3px 0;
+    color: var(--text-muted);
+  }
+  .legend-sw {
+    width: 12px; height: 12px;
+    border-radius: 2px;
+  }
+
+  .map-stats-overlay {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    background: rgba(15,23,42,0.92);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.78rem;
+    color: var(--light-green);
+    backdrop-filter: blur(4px);
+  }
+  .map-stats-overlay strong { color: var(--yellow); font-size: 1rem; }
+
+  /* ====== Scraper Mockup ====== */
+  .scrape-mock {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .warn-box {
+    background: rgba(251,191,36,0.1);
+    border-left: 3px solid var(--yellow);
+    padding: 8px 12px;
+    border-radius: 4px;
+    color: var(--yellow);
+    font-size: 0.72rem;
+  }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .cat-chip {
+    padding: 6px 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+  .cat-chip.selected {
+    background: rgba(16,185,129,0.2);
+    border-color: var(--primary-green);
+    color: var(--light-green);
+  }
+
+  .scan-btn {
+    background: linear-gradient(135deg, var(--primary-green), var(--dark-green));
+    color: white;
+    padding: 10px;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+    box-shadow: 0 4px 12px rgba(16,185,129,0.35);
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--primary-green);
+    box-shadow: 0 0 8px var(--primary-green);
+    margin-right: 6px;
+  }
+  .live-text {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+  .live-text strong { color: var(--light-green); }
+
+  /* ====== Config Mockup ====== */
+  .config-mock {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cfg-row {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+  }
+  .cfg-row .lbl { color: var(--text-muted); }
+  .cfg-row .val {
+    color: var(--light-green);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+  }
+  .cfg-section-title {
+    color: var(--primary-green);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 6px;
+  }
+
+  /* ====== Metrics Mockup ====== */
+  .metrics-mock {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .metric-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  .metric-val {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--light-green);
+  }
+  .metric-lbl {
+    font-size: 0.64rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 2px;
+  }
+
+  .perf-bar {
+    grid-column: span 2;
+    background: rgba(255,255,255,0.04);
+    border-radius: 6px;
+    padding: 10px;
+    margin-top: 4px;
+  }
+  .perf-bar-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .perf-bar-track {
+    height: 8px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .perf-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-green), var(--yellow));
+    border-radius: 4px;
+  }
+
+  /* ====== Data Table Mockup ====== */
+  .table-mock {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.7rem;
+  }
+  .table-mock th {
+    background: rgba(16,185,129,0.1);
+    color: var(--light-green);
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-color);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.62rem;
+  }
+  .table-mock td {
+    padding: 7px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text-muted);
+  }
+  .table-mock tr:hover td { background: rgba(16,185,129,0.04); }
+  .rating-star { color: var(--yellow); }
+
+  /* ========== FEATURES ========== */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .feature-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 22px;
+    position: relative;
+  }
+  .feature-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: rgba(16,185,129,0.15);
+    border: 1px solid var(--border-color);
+    display: grid;
+    place-items: center;
+    margin-bottom: 14px;
+    font-size: 1.4rem;
+  }
+  .feature-card h3 {
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+    color: var(--text-main);
+    font-weight: 700;
+  }
+  .feature-card p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  /* ========== TECH STACK ========== */
+  .tech-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tech-pill {
+    background: rgba(15,23,42,0.6);
+    border: 1px solid var(--border-color);
+    color: var(--light-green);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+  }
+  .tech-pill.yellow {
+    border-color: rgba(251,191,36,0.3);
+    color: var(--yellow);
+  }
+
+  /* ========== ARCHITECTURE FLOW ========== */
+  .arch-flow {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-top: 18px;
+  }
+  .arch-step {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 14px 8px;
+    text-align: center;
+    position: relative;
+  }
+  .arch-step .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--yellow);
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+  .arch-step .step-name {
+    font-size: 0.78rem;
+    color: var(--light-green);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .arch-step::after {
+    content: "→";
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary-green);
+    font-weight: 700;
+    z-index: 2;
+  }
+  .arch-step:last-child::after { display: none; }
+
+  /* ========== FOOTER ========== */
+  .footer {
+    margin-top: 30px;
+    padding: 30px 70px 50px;
+    border-top: 1px dashed rgba(16,185,129,0.25);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .footer-left h4 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary-green), var(--yellow));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 6px;
+  }
+  .footer-left p {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+  .footer-right {
+    text-align: right;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    line-height: 1.6;
+  }
+  .footer-right .url {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--light-green);
+    font-size: 0.85rem;
+  }
+
+  /* ========== PRINT ========== */
+  @page {
+    size: 1400px 2160px;
+    margin: 0;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  @media print {
+    html, body {
+      background: #0a1020 !important;
+      width: 1400px;
+      margin: 0;
+      padding: 0;
+    }
+    .poster {
+      margin: 0 !important;
+      width: 1400px !important;
+      min-height: 2160px;
+      box-shadow: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      page-break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="poster">
+
+  <!-- ============================ HEADER ============================ -->
+  <header class="header">
+    <div class="brand-row">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2C8 2 5 5 5 9c0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z"/>
+            <circle cx="12" cy="9" r="2.5" fill="white" stroke="none"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">HeatMap</div>
+          <div class="brand-sub">Riyadh Business Density Engine</div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <strong>v1.0</strong> · Production Build<br>
+        Bilingual · Geo-Fenced · Grid-Based<br>
+        <span style="color: var(--primary-green)">●</span> 7-Layer Architecture
+      </div>
+    </div>
+
+    <h1 class="hero-title">
+      Map every business in <span class="accent">Riyadh</span>.<br>
+      Block by block.
+    </h1>
+    <p class="hero-sub">
+      A production-grade <strong>grid-based scraping engine</strong> that maps business density across Riyadh with
+      strict geo-fencing, bilingual search (English / Arabic), and high-precision data extraction —
+      visualized as a live, interactive heatmap.
+    </p>
+
+    <div class="hero-tags">
+      <span class="tag">⚏ Grid Scraping</span>
+      <span class="tag">🌍 Strict Geo-Fence</span>
+      <span class="tag yellow">🇸🇦 EN / AR Bilingual</span>
+      <span class="tag">⚡ Live Visualization</span>
+      <span class="tag yellow">📊 10 Data Fields</span>
+      <span class="tag">🛡️ Anti-Block Engine</span>
+    </div>
+  </header>
+
+  <!-- ============================ STATS BAR ============================ -->
+  <section class="stats-bar">
+    <div class="stat-cell">
+      <div class="stat-num">~80</div>
+      <div class="stat-lbl">Grid Cells</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num">2.0 km</div>
+      <div class="stat-lbl">Sector Radius</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num">10+</div>
+      <div class="stat-lbl">Categories</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num">0%</div>
+      <div class="stat-lbl">Cell Overlap</div>
+    </div>
+  </section>
+
+  <!-- ============================ SCREENS ============================ -->
+  <section class="section">
+    <div class="section-title">
+      <span class="num">01</span>
+      <h2>Five Screens · One Workflow</h2>
+      <span class="line"></span>
+    </div>
+
+    <div class="screens-grid">
+
+      <!-- VISUALIZE (Featured Large) -->
+      <div class="screen-card featured">
+        <div class="screen-header">
+          <div class="screen-tabs">
+            <span class="screen-dot dot-r"></span>
+            <span class="screen-dot dot-y"></span>
+            <span class="screen-dot dot-g"></span>
+          </div>
+          <div class="screen-title-bar">localhost:5173 · /visualize</div>
+          <div style="width:40px"></div>
+        </div>
+        <div class="screen-label">📊 Visualize</div>
+
+        <div class="screen-body">
+          <div class="map-mock">
+            <!-- Riyadh boundary -->
+            <div class="riyadh-bound"></div>
+
+            <!-- Grid cells with density coloring -->
+            <div class="grid-cell gc-g" style="top:14%; left:10%; width:14%; height:18%;">12</div>
+            <div class="grid-cell gc-y" style="top:14%; left:24%; width:14%; height:18%;">87</div>
+            <div class="grid-cell gc-o" style="top:14%; left:38%; width:14%; height:18%;">241</div>
+            <div class="grid-cell gc-r" style="top:14%; left:52%; width:14%; height:18%;">512</div>
+            <div class="grid-cell gc-o" style="top:14%; left:66%; width:14%; height:18%;">293</div>
+            <div class="grid-cell gc-y" style="top:14%; left:80%; width:10%; height:18%;">64</div>
+
+            <div class="grid-cell gc-y" style="top:32%; left:10%; width:14%; height:18%;">98</div>
+            <div class="grid-cell gc-o" style="top:32%; left:24%; width:14%; height:18%;">336</div>
+            <div class="grid-cell gc-r" style="top:32%; left:38%; width:14%; height:18%;">684</div>
+            <div class="grid-cell gc-r" style="top:32%; left:52%; width:14%; height:18%;">591</div>
+            <div class="grid-cell gc-o" style="top:32%; left:66%; width:14%; height:18%;">387</div>
+            <div class="grid-cell gc-y" style="top:32%; left:80%; width:10%; height:18%;">112</div>
+
+            <div class="grid-cell gc-g" style="top:50%; left:10%; width:14%; height:18%;">31</div>
+            <div class="grid-cell gc-y" style="top:50%; left:24%; width:14%; height:18%;">156</div>
+            <div class="grid-cell gc-o" style="top:50%; left:38%; width:14%; height:18%;">428</div>
+            <div class="grid-cell gc-o" style="top:50%; left:52%; width:14%; height:18%;">352</div>
+            <div class="grid-cell gc-y" style="top:50%; left:66%; width:14%; height:18%;">198</div>
+            <div class="grid-cell gc-g" style="top:50%; left:80%; width:10%; height:18%;">42</div>
+
+            <div class="grid-cell gc-g" style="top:68%; left:10%; width:14%; height:18%;">18</div>
+            <div class="grid-cell gc-g" style="top:68%; left:24%; width:14%; height:18%;">47</div>
+            <div class="grid-cell gc-y" style="top:68%; left:38%; width:14%; height:18%;">124</div>
+            <div class="grid-cell gc-y" style="top:68%; left:52%; width:14%; height:18%;">189</div>
+            <div class="grid-cell gc-g" style="top:68%; left:66%; width:14%; height:18%;">38</div>
+            <div class="grid-cell gc-g" style="top:68%; left:80%; width:10%; height:18%;">9</div>
+
+            <!-- Business pins scattered -->
+            <div class="map-pin" style="top:22%; left:30%;"></div>
+            <div class="map-pin" style="top:25%; left:45%;"></div>
+            <div class="map-pin" style="top:29%; left:55%;"></div>
+            <div class="map-pin" style="top:38%; left:42%;"></div>
+            <div class="map-pin" style="top:41%; left:58%;"></div>
+            <div class="map-pin" style="top:45%; left:48%;"></div>
+            <div class="map-pin" style="top:55%; left:35%;"></div>
+            <div class="map-pin" style="top:58%; left:65%;"></div>
+            <div class="map-pin" style="top:62%; left:50%;"></div>
+            <div class="map-pin" style="top:72%; left:45%;"></div>
+            <div class="map-pin" style="top:75%; left:55%;"></div>
+            <div class="map-pin" style="top:35%; left:70%;"></div>
+
+            <!-- Stats overlay -->
+            <div class="map-stats-overlay">
+              <strong>4,847</strong> businesses<br>
+              <span style="font-size:0.7rem;">⭐ 4.32 avg · 28 cells</span>
+            </div>
+
+            <!-- Legend -->
+            <div class="map-legend">
+              <h4>Density Heat</h4>
+              <div class="legend-row"><span class="legend-sw" style="background:var(--red);"></span> High (500+)</div>
+              <div class="legend-row"><span class="legend-sw" style="background:var(--orange);"></span> Medium (200+)</div>
+              <div class="legend-row"><span class="legend-sw" style="background:var(--grid-yellow);"></span> Low (50+)</div>
+              <div class="legend-row"><span class="legend-sw" style="background:var(--grid-green);"></span> Sparse (&lt;50)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="screen-caption">
+          <h3>Interactive Heatmap</h3>
+          <p>Leaflet-powered map with color-coded density grid, clickable sectors with category breakdowns, and live business pins overlaid on a strict Riyadh geo-boundary.</p>
+        </div>
+      </div>
+
+      <!-- RUN SCRAPER -->
+      <div class="screen-card">
+        <div class="screen-header">
+          <div class="screen-tabs">
+            <span class="screen-dot dot-r"></span>
+            <span class="screen-dot dot-y"></span>
+            <span class="screen-dot dot-g"></span>
+          </div>
+          <div class="screen-title-bar">/scan</div>
+          <div style="width:40px"></div>
+        </div>
+        <div class="screen-label">🔍 Scan</div>
+
+        <div class="screen-body">
+          <div class="scrape-mock">
+            <div class="warn-box">⚠️ Full scans take 2–5 hours. Do not close terminal.</div>
+            <div class="cat-grid">
+              <div class="cat-chip selected">Specialty Coffee ✓</div>
+              <div class="cat-chip">Car Wash</div>
+              <div class="cat-chip selected">Padel Courts ✓</div>
+              <div class="cat-chip">Pharmacies</div>
+              <div class="cat-chip selected">Gyms & Fitness ✓</div>
+              <div class="cat-chip">Barbers</div>
+            </div>
+            <div class="scan-btn">🚀 Start Deep Scan</div>
+            <div class="live-text">
+              <span class="status-dot"></span>
+              <strong>Running</strong> · Sector 14 / 80 · 1,238 results
+            </div>
+          </div>
+        </div>
+
+        <div class="screen-caption">
+          <h3>Run Scraper</h3>
+          <p>Pick from 10 predefined categories, add custom ones, and launch with one click. Live status feeds back in real-time.</p>
+        </div>
+      </div>
+
+      <!-- DATA TABLE -->
+      <div class="screen-card">
+        <div class="screen-header">
+          <div class="screen-tabs">
+            <span class="screen-dot dot-r"></span>
+            <span class="screen-dot dot-y"></span>
+            <span class="screen-dot dot-g"></span>
+          </div>
+          <div class="screen-title-bar">/data</div>
+          <div style="width:40px"></div>
+        </div>
+        <div class="screen-label">📋 Data</div>
+
+        <div class="screen-body" style="padding: 0;">
+          <table class="table-mock">
+            <thead>
+              <tr>
+                <th>Business</th>
+                <th>Category</th>
+                <th>Rating</th>
+                <th>Reviews</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Half Million</td><td>Coffee</td><td><span class="rating-star">★</span> 4.6</td><td>3,241</td></tr>
+              <tr><td>Brew92</td><td>Coffee</td><td><span class="rating-star">★</span> 4.7</td><td>1,892</td></tr>
+              <tr><td>Padel In</td><td>Padel</td><td><span class="rating-star">★</span> 4.4</td><td>624</td></tr>
+              <tr><td>Fitness Time</td><td>Gym</td><td><span class="rating-star">★</span> 4.2</td><td>1,103</td></tr>
+              <tr><td>Al Nahdi</td><td>Pharmacy</td><td><span class="rating-star">★</span> 4.5</td><td>892</td></tr>
+              <tr><td>Tamimi Markets</td><td>Grocery</td><td><span class="rating-star">★</span> 4.3</td><td>2,418</td></tr>
+              <tr><td>Camel Step</td><td>Coffee</td><td><span class="rating-star">★</span> 4.8</td><td>1,567</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="screen-caption">
+          <h3>Live Data Table</h3>
+          <p>Searchable, sortable table of every captured business with category, geo, rating and review count. Exportable to CSV / Excel.</p>
+        </div>
+      </div>
+
+      <!-- CONFIG -->
+      <div class="screen-card">
+        <div class="screen-header">
+          <div class="screen-tabs">
+            <span class="screen-dot dot-r"></span>
+            <span class="screen-dot dot-y"></span>
+            <span class="screen-dot dot-g"></span>
+          </div>
+          <div class="screen-title-bar">/config</div>
+          <div style="width:40px"></div>
+        </div>
+        <div class="screen-label">⚙️ Config</div>
+
+        <div class="screen-body">
+          <div class="config-mock">
+            <div class="cfg-section-title">📍 Boundaries</div>
+            <div class="cfg-row"><span class="lbl">North</span><span class="val">24.9000°</span></div>
+            <div class="cfg-row"><span class="lbl">South</span><span class="val">24.4000°</span></div>
+            <div class="cfg-row"><span class="lbl">East</span><span class="val">46.9000°</span></div>
+            <div class="cfg-row"><span class="lbl">West</span><span class="val">46.4000°</span></div>
+            <div class="cfg-section-title">⚏ Grid</div>
+            <div class="cfg-row"><span class="lbl">Cell Radius</span><span class="val">2.0 km</span></div>
+            <div class="cfg-section-title">⏱️ Anti-Block</div>
+            <div class="cfg-row"><span class="lbl">Delay Range</span><span class="val">2 – 5 s</span></div>
+          </div>
+        </div>
+
+        <div class="screen-caption">
+          <h3>Configuration</h3>
+          <p>Tune the scan: redraw the geo-fence, change cell radius, throttle delays — all live, then re-render the grid instantly.</p>
+        </div>
+      </div>
+
+      <!-- METRICS -->
+      <div class="screen-card">
+        <div class="screen-header">
+          <div class="screen-tabs">
+            <span class="screen-dot dot-r"></span>
+            <span class="screen-dot dot-y"></span>
+            <span class="screen-dot dot-g"></span>
+          </div>
+          <div class="screen-title-bar">/metrics</div>
+          <div style="width:40px"></div>
+        </div>
+        <div class="screen-label">📈 Metrics</div>
+
+        <div class="screen-body">
+          <div class="metrics-mock">
+            <div class="metric-card">
+              <div class="metric-val">4,847</div>
+              <div class="metric-lbl">Total Records</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">⭐ 4.32</div>
+              <div class="metric-lbl">Avg Rating</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">186</div>
+              <div class="metric-lbl">Avg Reviews</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">901K</div>
+              <div class="metric-lbl">Total Reviews</div>
+            </div>
+            <div class="perf-bar">
+              <div class="perf-bar-label"><span>Scan Progress</span><span>62%</span></div>
+              <div class="perf-bar-track"><div class="perf-bar-fill" style="width: 62%;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="screen-caption">
+          <h3>Performance Metrics</h3>
+          <p>Real-time dashboard tracking record counts, ratings, review volume, and scan progress as the engine works through every grid cell.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================ FEATURES ============================ -->
+  <section class="section">
+    <div class="section-title">
+      <span class="num">02</span>
+      <h2>What Makes It Tick</h2>
+      <span class="line"></span>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">⚏</div>
+        <h3>Grid-Based Sweep</h3>
+        <p>Riyadh is divided into independent 2km × 2km cells with zero overlap, ensuring every block is covered exactly once.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌍</div>
+        <h3>Strict Geo-Fencing</h3>
+        <p>A hard yellow boundary box guarantees no out-of-bounds data leaks into the dataset — pure Riyadh, edge to edge.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🇸🇦</div>
+        <h3>Bilingual Search</h3>
+        <p>Queries every category in both English and Arabic to capture local-language listings missed by single-language scrapers.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🛡️</div>
+        <h3>Anti-Block Engine</h3>
+        <p>Configurable 2–5s randomized delays, retry logic and 7-layer fault tolerance keep the scraper running safely for hours.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Live Visualization</h3>
+        <p>Watch business pins appear on the map in real-time as the scraper works — switch tabs, pins keep streaming.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📤</div>
+        <h3>Excel-Ready Export</h3>
+        <p>Every scan dumps to CSV (UTF-8-SIG) and XLSX automatically. 10 fields per record: name, category, geo, rating, status, more.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ ARCHITECTURE ============================ -->
+  <section class="section">
+    <div class="section-title">
+      <span class="num">03</span>
+      <h2>7-Layer Architecture</h2>
+      <span class="line"></span>
+    </div>
+
+    <div class="arch-flow">
+      <div class="arch-step"><div class="step-num">L1</div><div class="step-name">Config<br>& Bounds</div></div>
+      <div class="arch-step"><div class="step-num">L2</div><div class="step-name">Grid<br>Generator</div></div>
+      <div class="arch-step"><div class="step-num">L3</div><div class="step-name">Bilingual<br>Query Build</div></div>
+      <div class="arch-step"><div class="step-num">L4</div><div class="step-name">Playwright<br>Scraper</div></div>
+      <div class="arch-step"><div class="step-num">L5</div><div class="step-name">Validate<br>& Geo-Fence</div></div>
+      <div class="arch-step"><div class="step-num">L6</div><div class="step-name">Dedup<br>& Persist</div></div>
+      <div class="arch-step"><div class="step-num">L7</div><div class="step-name">Live<br>Visualize</div></div>
+    </div>
+  </section>
+
+  <!-- ============================ TECH STACK ============================ -->
+  <section class="section">
+    <div class="section-title">
+      <span class="num">04</span>
+      <h2>Built With</h2>
+      <span class="line"></span>
+    </div>
+
+    <div class="tech-stack">
+      <span class="tech-pill">React 18</span>
+      <span class="tech-pill">Vite 7</span>
+      <span class="tech-pill">Leaflet · React-Leaflet</span>
+      <span class="tech-pill yellow">FastAPI</span>
+      <span class="tech-pill yellow">Uvicorn</span>
+      <span class="tech-pill yellow">Playwright</span>
+      <span class="tech-pill yellow">Pandas</span>
+      <span class="tech-pill">OpenPyXL · XlsxWriter</span>
+      <span class="tech-pill">Folium</span>
+      <span class="tech-pill yellow">Python 3.13</span>
+    </div>
+  </section>
+
+  <!-- ============================ FOOTER ============================ -->
+  <footer class="footer">
+    <div class="footer-left">
+      <h4>Map. Measure. Decide.</h4>
+      <p>From raw Maps data to a city-wide density heatmap — in a single click.</p>
+    </div>
+    <div class="footer-right">
+      Frontend · <span class="url">localhost:5173</span><br>
+      Backend &nbsp;· <span class="url">localhost:8000</span><br>
+      Output &nbsp;&nbsp;· <span class="url">data/riyadh_businesses_*.csv</span>
+    </div>
+  </footer>
+
+</div>
+
+</body>
+</html>

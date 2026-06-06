@@ -1,0 +1,23 @@
+# Node
+node_modules/
+dist/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Scraper runtime artifacts
+backend/current_scan_results.json
+backend/scraper_status.json
+backend/scraper_execution.log
+
+# Env / secrets
+.env
+*.env
+
+# OS
+.DS_Store
+Thumbs.db
